@@ -2,10 +2,43 @@
 
 void TodoList::AddItem(std::string_view item)
 {
-    m_Items.emplace_back(item);
+    uint32_t id = 1;
+
+    if (!m_Items.empty())
+    {
+        id = m_Items.back().Id() + 1;
+    }
+
+    m_Items.emplace_back(id, item);
 }
 
-std::vector<std::string> &TodoList::GetItems()
+std::list<TodoItem> &TodoList::Items()
 {
     return m_Items;
+}
+
+std::expected<TodoItem, std::string> TodoList::RemoveItem(uint32_t id)
+{
+    TodoItem removed;
+    bool found = false;
+
+    for (const auto &item : m_Items)
+    {
+        if (item.Id() == id)
+        {
+            removed = item;
+            m_Items.remove(item);
+            found = true;
+            break;
+        }
+    }
+
+    if (found)
+    {
+        return removed;
+    }
+    else
+    {
+        return std::unexpected("Item with id '" + std::to_string(id) + "' not found");
+    }
 }

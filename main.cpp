@@ -7,4 +7,18 @@ int main()
     todoList.AddItem("Get milk");
     todoList.AddItem("Get bread");
     std::println("{}", todoList);
+
+    uint32_t id = 0;
+    auto removed = todoList.RemoveItem(id);
+
+    if (removed)
+    {
+        std::println("Removed '{}' from TODO list!", removed.value());
+    }
+    else
+    {
+        std::println("Couldn't find task with id '{}' in TODO list.", id);
+    }
+
+    std::println("{}", todoList);
 }
