@@ -1,0 +1,16 @@
+{
+    "todolist": [
+        {
+            "id": "1",
+            "task": "Buy milk."
+        },
+        {
+            "id": "2",
+            "task": "Get bread."
+        },
+        {
+            "id": "3",
+            "task": "Call mom."
+        }
+    ]
+}
