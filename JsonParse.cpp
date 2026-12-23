@@ -1,7 +1,61 @@
 #include "JsonParse.hpp"
 #include <fstream>
 #include <sstream>
-#include <cstring>
+#include <ranges>
+
+std::expected<std::list<std::string>, std::string> TokenizeJson(std::stringstream &input)
+{
+    std::list<std::string> tokens{};
+
+    while (!input.eofbit)
+    {
+        char c = input.get();
+
+        switch (c)
+        {
+        case ' ':
+        case '\n':
+            continue;
+        case '{':
+            tokens.emplace_back("{");
+            break;
+        case '}':
+            tokens.emplace_back("}");
+            break;
+        case '[':
+            tokens.emplace_back("[");
+            break;
+        case ']':
+            tokens.emplace_back("]");
+            break;
+        case ',':
+            tokens.emplace_back(",");
+            break;
+        case '"':
+            tokens.emplace_back("\"");
+            break;
+        default:
+            if (std::isdigit(static_cast<uint8_t>(c)))
+            {
+                std::string token{c};
+                for (char ch : std::views::istream<char>(input) | std::views::take_while([](char ch) {
+                                   return std::isdigit(static_cast<uint8_t>(ch));
+                               }))
+                {
+                    token.push_back(ch);
+                }
+                tokens.emplace_back(token);
+            }
+            if (input.failbit)
+            {
+                return std::unexpected("Error in tokenizer");
+            }
+            break;
+        }
+    }
+
+    return tokens;
+}
 
 std::expected<TodoList, std::string> ParseJson(std::filesystem::path path)
 {
@@ -16,32 +70,13 @@ std::expected<TodoList, std::string> ParseJson(std::filesystem::path path)
     std::stringstream sInput;
     sInput << input.rdbuf();
 
-    char firstChar = sInput.get();
-
-    if (sInput.failbit | sInput.eofbit)
+    auto tokens = TokenizeJson(sInput);
+    if (tokens)
     {
-        return std::unexpected("Error parsing JSON");
     }
-
-    constexpr auto max_size = std::numeric_limits<std::streamsize>::max();
-
-    TodoList todoList{};
-    if (firstChar == '{')
+    else
     {
-        sInput.ignore(max_size, '"');
-
-        char temp[20];
-        sInput.get(temp, max_size, '"');
-
-        if (sInput.failbit | sInput.eofbit)
-        {
-            return std::unexpected("Error parsing JSON value");
-        }
-
-        if (std::memcmp(temp, "todolist", strlen("todolist")))
-        {
-            sInput.ignore(max_size, '[');
-        }
+        return std::unexpected(tokens.error());
     }
 }
 

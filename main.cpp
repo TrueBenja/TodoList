@@ -1,5 +1,9 @@
 #include <print>
 #include "Todolist.hpp"
+#include "JsonParse.hpp"
+
+#include <fstream>
+#include <sstream>
 
 int main()
 {
@@ -22,4 +26,21 @@ int main()
     }
 
     std::println("{}", todoList);
+
+    // Testing
+    std::ifstream input;
+    input.open("todolist.json");
+
+    std::stringstream sInput;
+    sInput << input.rdbuf();
+
+    auto tokens = TokenizeJson(sInput);
+
+    if (!tokens)
+        return -1;
+
+    for (const auto &token : tokens.value())
+    {
+        std::println("{}", token);
+    }
 }

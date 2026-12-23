@@ -6,4 +6,4 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(TodoList main.cpp Todolist.cpp Todolist.hpp)
+add_executable(TodoList main.cpp Todolist.cpp Todolist.hpp JsonParse.cpp JsonParse.hpp)
