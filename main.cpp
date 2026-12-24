@@ -37,10 +37,14 @@ int main()
     auto tokens = TokenizeJson(sInput);
 
     if (!tokens)
-        return -1;
-
-    for (const auto &token : tokens.value())
     {
-        std::println("{}", token);
+        std::println("{}", tokens.error());
+    }
+    else
+    {
+        for (const auto &token : tokens.value())
+        {
+            std::println("{}", token);
+        }
     }
 }

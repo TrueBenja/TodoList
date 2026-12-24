@@ -1,15 +1,15 @@
 {
     "todolist": [
         {
-            "id": "1",
+            "id": 1,
             "task": "Buy milk."
         },
         {
-            "id": "2",
+            "id": 2,
             "task": "Get bread."
         },
         {
-            "id": "3",
+            "id": 3,
             "task": "Call mom."
         }
     ]
