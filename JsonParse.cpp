@@ -1,7 +1,6 @@
 #include "JsonParse.hpp"
 #include <fstream>
 #include <sstream>
-#include <ranges>
 
 std::expected<std::list<std::string>, std::string> TokenizeJson(std::stringstream &input)
 {
@@ -60,7 +59,7 @@ std::expected<std::list<std::string>, std::string> TokenizeJson(std::stringstrea
                 while (input.peek() != '"')
                 {
                     uint8_t ch = input.get();
-                    if (std::isalpha(ch))
+                    if (std::isalnum(ch) || ch == ' ')
                     {
                         token.push_back(ch);
                     }
@@ -94,18 +93,132 @@ std::expected<TodoList, std::string> ParseJson(std::filesystem::path path)
     sInput << input.rdbuf();
 
     auto tokens = TokenizeJson(sInput);
+
     if (tokens)
     {
+        TodoList todoList{};
+        std::string error;
+
+        if (tokens.value().front() == "{")
+        {
+            ParseObject(tokens.value(), &todoList, &error);
+        }
+
+        if (!error.empty())
+        {
+            return std::unexpected(error);
+        }
+
+        return todoList;
     }
     else
     {
         return std::unexpected(tokens.error());
     }
-
-    return std::unexpected("Unfinished");
 }
 
-std::expected<TodoItem, std::string> ParseItem(std::stringstream &input)
+void ParseItem(std::list<std::string> &tokens, TodoList *todoList, std::string *error)
 {
-    return std::unexpected("Unfinished");
+    // Pops starting curly brace
+    tokens.pop_front();
+
+    if (tokens.front() == "\"")
+    {
+        // Pops quote
+        tokens.pop_front();
+
+        TodoItem item{};
+
+        if (tokens.front() == "id")
+        {
+            tokens.pop_front(); // id
+            tokens.pop_front(); // quote
+            tokens.pop_front(); // colon
+            item.SetId(std::stoi(tokens.front()));
+            tokens.pop_front(); // number
+            tokens.pop_front(); // comma
+            tokens.pop_front(); // quote
+
+            if (tokens.front() == "task")
+            {
+                tokens.pop_front(); // task
+                tokens.pop_front(); // quote
+                tokens.pop_front(); // colon
+                item.SetTask(tokens.front());
+                tokens.pop_front(); // quote
+                tokens.pop_front(); // task text
+                tokens.pop_front(); // quote
+                tokens.pop_front(); // ending curly brace
+
+                todoList->AddItem(item);
+            }
+            else
+            {
+                error->append("Error: Missing task.\n");
+            }
+        }
+        else
+        {
+            error->append("Error: Missing id.\n");
+        }
+    }
+    else
+    {
+        error->append("Error: missing key in todolist item.\n");
+    }
+
+    // Pops ending curly brace
+    tokens.pop_front();
+}
+
+void ParseObject(std::list<std::string> &tokens, TodoList *todoList, std::string *error)
+{
+    // Pops starting curly brace
+    tokens.pop_front();
+
+    if (tokens.front() == "\"")
+    {
+        // Pops quote
+        tokens.pop_front();
+        std::string name = tokens.front();
+        // Pops name
+        tokens.pop_front();
+        // Pops quote
+        tokens.pop_front();
+
+        if (name == "todolist")
+        {
+            // Pops colon
+            tokens.pop_front();
+            ParseList(tokens, todoList, error);
+        }
+        else
+        {
+            error->append("Error: Unknown key.\n");
+        }
+    }
+
+    // Pops ending curly brace
+    tokens.pop_front();
+}
+
+void ParseList(std::list<std::string> &tokens, TodoList *todoList, std::string *error)
+{
+    if (tokens.front() == "[")
+    {
+        // Pops starting square bracket
+        tokens.pop_front();
+
+        while (tokens.front() == ",")
+        {
+            ParseItem(tokens, todoList, error);
+        }
+
+        // Pops ending square bracket
+        tokens.pop_front();
+    }
+    else
+    {
+        error->append("Error: Not a list.\n");
+    }
 }

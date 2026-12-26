@@ -7,6 +7,9 @@
 
 std::expected<std::list<std::string>, std::string> TokenizeJson(std::stringstream &input);
 std::expected<TodoList, std::string> ParseJson(std::filesystem::path path);
-std::expected<TodoItem, std::string> ParseItem(std::stringstream &input);
+
+void ParseItem(std::list<std::string> &tokens, TodoList *todoList, std::string *error);
+void ParseObject(std::list<std::string> &tokens, TodoList *todoList, std::string *error);
+void ParseList(std::list<std::string> &tokens, TodoList *todoList, std::string *error);
 
 #endif // JSONPARSE_HPP

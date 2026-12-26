@@ -27,20 +27,24 @@ int main()
 
     std::println("{}", todoList);
 
-    // Testing
-    std::ifstream input;
-    input.open("todolist.json");
+    auto todoList2 = ParseJson("./todolist.json");
 
-    std::stringstream sInput;
-    sInput << input.rdbuf();
-
-    auto tokens = TokenizeJson(sInput);
-
-    if (!tokens)
+    if (todoList2)
     {
-        std::println("{}", tokens.error());
+        TodoList gotit = todoList2.value();
+        std::println("{}", todoList2.value());
     }
     else
+    {
+        std::println("{}", todoList2.error());
+    }
+
+    std::ifstream input;
+    input.open("./todolist.json");
+    std::stringstream sInput;
+    sInput << input.rdbuf();
+    auto tokens = TokenizeJson(sInput);
+    if (tokens)
     {
         for (const auto &token : tokens.value())
         {

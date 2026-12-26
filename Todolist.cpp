@@ -12,6 +12,11 @@ void TodoList::AddItem(std::string_view item)
     m_Items.emplace_back(id, item);
 }
 
+void TodoList::AddItem(TodoItem item)
+{
+    m_Items.emplace_back(item);
+}
+
 std::list<TodoItem> &TodoList::Items()
 {
     return m_Items;

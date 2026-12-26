@@ -35,6 +35,16 @@ public:
         return m_Task;
     }
 
+    void SetId(uint32_t id)
+    {
+        m_Id = id;
+    }
+
+    void SetTask(std::string_view task)
+    {
+        m_Task = task;
+    }
+
 private:
     uint32_t m_Id;
     std::string m_Task;
@@ -52,6 +62,7 @@ public:
     }
 
     void AddItem(std::string_view item);
+    void AddItem(TodoItem item);
     std::expected<TodoItem, std::string> RemoveItem(uint32_t id);
 
     std::list<TodoItem> &Items();
