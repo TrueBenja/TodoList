@@ -103,6 +103,10 @@ std::expected<TodoList, std::string> ParseJson(std::filesystem::path path)
         {
             ParseObject(tokens.value(), &todoList, &error);
         }
+        else
+        {
+            return std::unexpected("Error: Missing curly brace.");
+        }
 
         if (!error.empty())
         {
@@ -119,6 +123,12 @@ std::expected<TodoList, std::string> ParseJson(std::filesystem::path path)
 
 void ParseItem(std::list<std::string> &tokens, TodoList *todoList, std::string *error)
 {
+    // If comma, remove it
+    if (tokens.front() == ",")
+    {
+        tokens.pop_front();
+    }
+
     // Pops starting curly brace
     tokens.pop_front();
 
@@ -144,11 +154,10 @@ void ParseItem(std::list<std::string> &tokens, TodoList *todoList, std::string *
                 tokens.pop_front(); // task
                 tokens.pop_front(); // quote
                 tokens.pop_front(); // colon
-                item.SetTask(tokens.front());
                 tokens.pop_front(); // quote
+                item.SetTask(tokens.front());
                 tokens.pop_front(); // task text
                 tokens.pop_front(); // quote
-                tokens.pop_front(); // ending curly brace
 
                 todoList->AddItem(item);
             }
@@ -164,7 +173,7 @@ void ParseItem(std::list<std::string> &tokens, TodoList *todoList, std::string *
     }
     else
     {
-        error->append("Error: missing key in todolist item.\n");
+        error->append("Error: Missing key in todolist item.\n");
     }
 
     // Pops ending curly brace
@@ -197,6 +206,10 @@ void ParseObject(std::list<std::string> &tokens, TodoList *todoList, std::string
             error->append("Error: Unknown key.\n");
         }
     }
+    else
+    {
+        error->append("Error: Missing quote.\n");
+    }
 
     // Pops ending curly brace
     tokens.pop_front();
@@ -209,10 +222,11 @@ void ParseList(std::list<std::string> &tokens, TodoList *todoList, std::string *
         // Pops starting square bracket
         tokens.pop_front();
 
-        while (tokens.front() == ",")
+        do
         {
             ParseItem(tokens, todoList, error);
-        }
+
+        } while (tokens.front() == ",");
 
         // Pops ending square bracket
         tokens.pop_front();
