@@ -65,11 +65,14 @@ public:
     void AddItem(TodoItem item);
     std::expected<TodoItem, std::string> RemoveItem(uint32_t id);
 
-    std::list<TodoItem> &Items();
+    std::list<TodoItem> Items() const;
 
 private:
     std::list<TodoItem> m_Items;
 };
+
+bool operator==(const TodoList &lhs, const TodoList &rhs);
+bool operator==(const TodoItem &lhs, const TodoItem &rhs);
 
 template <>
 struct std::formatter<TodoList> : std::formatter<std::string_view>

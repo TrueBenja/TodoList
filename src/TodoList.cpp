@@ -1,4 +1,14 @@
-#include "Todolist.hpp"
+#include "TodoList.hpp"
+
+bool operator==(const TodoList &lhs, const TodoList &rhs)
+{
+    return lhs.Items() == rhs.Items();
+}
+
+bool operator==(const TodoItem &lhs, const TodoItem &rhs)
+{
+    return lhs.Id() == rhs.Id() && lhs.Task() == rhs.Task();
+}
 
 void TodoList::AddItem(std::string_view item)
 {
@@ -17,7 +27,7 @@ void TodoList::AddItem(TodoItem item)
     m_Items.emplace_back(item);
 }
 
-std::list<TodoItem> &TodoList::Items()
+std::list<TodoItem> TodoList::Items() const
 {
     return m_Items;
 }
