@@ -59,10 +59,7 @@ std::expected<std::list<std::string>, std::string> TokenizeJson(std::stringstrea
                 while (input.peek() != '"')
                 {
                     uint8_t ch = input.get();
-                    if (std::isalnum(ch) || ch == ' ')
-                    {
-                        token.push_back(ch);
-                    }
+                    token.push_back(ch);
                 }
 
                 tokens.emplace_back(token);

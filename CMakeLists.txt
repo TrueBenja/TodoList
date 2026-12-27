@@ -19,5 +19,6 @@ FetchContent_MakeAvailable(googletest)
 
 add_subdirectory(src)
 add_subdirectory(test)
-target_include_directories(TodoList PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(todolist PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(todolistlib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(test PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")

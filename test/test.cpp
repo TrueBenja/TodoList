@@ -13,6 +13,10 @@ TEST(JsonToListTest, CorrectParsing)
     auto json = ParseJson("../../testlist.json");
     if (json)
     {
-        ASSERT_EQ(todoList, json.value());
+        ASSERT_TRUE(todoList == json.value());
+    }
+    else
+    {
+        ASSERT_TRUE(false);
     }
 }

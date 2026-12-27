@@ -6,6 +6,7 @@ add_executable(
 target_link_libraries(
     test
     GTest::gtest_main
+    todolistlib
 )
 
 include(GoogleTest)
